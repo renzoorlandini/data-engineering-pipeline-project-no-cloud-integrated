@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:13
+    container_name: ecommerce_db
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=ecommerce
+
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  metabase:
+    image: metabase/metabase:v0.46.6.4
+    container_name: ecommerce_dashboard
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+    volumes:
+      - metabase_data:/metabase.db
+
+  python-etl:
+    container_name: ecommerce_etl
+    build: .
+    env_file:
+      - .env
+    volumes:
+      - ./scripts:/app/scripts
+      - ./data:/app/data
+    depends_on:
+      - postgres
+
+
+volumes:
+  db_data:
+  metabase_data:
